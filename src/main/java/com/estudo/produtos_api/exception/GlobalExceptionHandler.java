@@ -5,6 +5,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.validation.FieldError;
+
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @RestControllerAdvice é o "HttpInterceptor" global do Spring Boot para tratamento de erros.
@@ -28,6 +33,19 @@ public class GlobalExceptionHandler {
         // Status 404 - Not Found
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage(), 404));
+    }
+
+    /**
+     * Intercepta erros de validação (quando o @Valid falha no Controller).
+     * Mapeia a lista de erros do Spring para um formato JSON mais amigável:
+     * { "campo": "mensagem de erro" }
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
+        Map<String, String> erros = ex.getBindingResult().getFieldErrors().stream()
+                .collect(Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage));
+        
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erros);
     }
 
     /**
