@@ -88,4 +88,44 @@ public class ProdutoService {
         // Retornando o DTO de response
         return ProdutoResponse.fromEntity(produtoSalvo);
     }
+
+    /**
+     * Atualiza um produto existente.
+     * Repare que não chamamos repository.save() no final!
+     * Por causa do @Transactional, o Hibernate está rastreando a entidade (Dirty Checking).
+     * Quando o método terminar, o Hibernate vai ver que mudamos os campos e vai disparar
+     * um UPDATE automaticamente no banco. Mágica pura!
+     */
+    @Transactional
+    public ProdutoResponse atualizar(Long id, ProdutoRequest dto) {
+        log.info("Atualizando produto com id: {}", id);
+        
+        // 1. Buscamos a entidade no banco
+        Produto produto = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com id: " + id));
+                
+        // 2. Atualizamos os campos com os dados do DTO
+        produto.setNome(dto.nome());
+        produto.setDescricao(dto.descricao());
+        produto.setPreco(dto.preco());
+        produto.setEstoque(dto.estoque());
+        
+        // 3. Retornamos o DTO atualizado
+        return ProdutoResponse.fromEntity(produto);
+    }
+
+    /**
+     * Deleta um produto pelo ID.
+     */
+    @Transactional
+    public void deletar(Long id) {
+        log.info("Deletando produto com id: {}", id);
+        
+        // Verificamos se existe antes de deletar
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Produto não encontrado com id: " + id);
+        }
+        
+        repository.deleteById(id);
+    }
 }

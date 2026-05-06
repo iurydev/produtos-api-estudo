@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -73,5 +75,29 @@ public class ProdutoController {
         ProdutoResponse criado = service.criar(dto);
         // Retorna status 201 Created (Padrão REST para criação)
         return ResponseEntity.status(HttpStatus.CREATED).body(criado);
+    }
+
+    /**
+     * @PutMapping("/{id}") mapeia requisições HTTP PUT.
+     * Recebemos o ID pela URL (@PathVariable) e os novos dados pelo corpo (@RequestBody com @Valid).
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<ProdutoResponse> atualizar(
+            @PathVariable Long id, 
+            @Valid @RequestBody ProdutoRequest dto) {
+        
+        ProdutoResponse atualizado = service.atualizar(id, dto);
+        return ResponseEntity.ok(atualizado);
+    }
+
+    /**
+     * @DeleteMapping("/{id}") mapeia requisições HTTP DELETE.
+     * Como estamos apenas deletando, não precisamos retornar nenhum corpo (body).
+     * O padrão REST é retornar HTTP 204 No Content.
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        service.deletar(id);
+        return ResponseEntity.noContent().build();
     }
 }
