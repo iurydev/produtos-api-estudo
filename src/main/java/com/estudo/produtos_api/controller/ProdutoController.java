@@ -1,10 +1,15 @@
 package com.estudo.produtos_api.controller;
 
 import com.estudo.produtos_api.dto.ProdutoResponse;
+import com.estudo.produtos_api.dto.ProdutoRequest;
 import com.estudo.produtos_api.service.ProdutoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -55,5 +60,18 @@ public class ProdutoController {
     public ResponseEntity<ProdutoResponse> buscarPorId(@PathVariable Long id) {
         ProdutoResponse produto = service.buscarPorId(id);
         return ResponseEntity.ok(produto);
+    }
+
+    /**
+     * @PostMapping mapeia requisições HTTP POST.
+     * @RequestBody pega o JSON enviado no corpo da requisição e transforma no nosso objeto Java (ProdutoRequest).
+     * @Valid ativa as anotações de validação (@NotBlank, @Positive) que colocamos no DTO. Se falhar, joga exceção
+     * que é capturada pelo nosso GlobalExceptionHandler.
+     */
+    @PostMapping
+    public ResponseEntity<ProdutoResponse> criar(@Valid @RequestBody ProdutoRequest dto) {
+        ProdutoResponse criado = service.criar(dto);
+        // Retorna status 201 Created (Padrão REST para criação)
+        return ResponseEntity.status(HttpStatus.CREATED).body(criado);
     }
 }

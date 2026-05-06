@@ -1,6 +1,8 @@
 package com.estudo.produtos_api.service;
 
 import com.estudo.produtos_api.dto.ProdutoResponse;
+import com.estudo.produtos_api.dto.ProdutoRequest;
+import com.estudo.produtos_api.model.Produto;
 import com.estudo.produtos_api.repository.ProdutoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,5 +64,28 @@ public class ProdutoService {
         return repository.findById(id)
                 .map(ProdutoResponse::fromEntity)
                 .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com id: " + id));
+    }
+
+    /**
+     * Cria um novo produto no banco de dados.
+     * @Transactional sem readOnly=true, pois vamos alterar o estado do banco.
+     */
+    @Transactional
+    public ProdutoResponse criar(ProdutoRequest dto) {
+        log.info("Criando novo produto: {}", dto.nome());
+        
+        // Convertendo o DTO de request para Entidade (usando o padrão Builder do Lombok)
+        Produto produto = Produto.builder()
+                .nome(dto.nome())
+                .descricao(dto.descricao())
+                .preco(dto.preco())
+                .estoque(dto.estoque())
+                .build();
+                
+        // Salvando no banco
+        Produto produtoSalvo = repository.save(produto);
+        
+        // Retornando o DTO de response
+        return ProdutoResponse.fromEntity(produtoSalvo);
     }
 }
