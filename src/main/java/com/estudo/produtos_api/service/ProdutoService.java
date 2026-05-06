@@ -1,0 +1,50 @@
+package com.estudo.produtos_api.service;
+
+import com.estudo.produtos_api.dto.ProdutoResponse;
+import com.estudo.produtos_api.repository.ProdutoRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+/**
+ * @Service diz ao Spring que esta classe contém as Regras de Negócio da aplicação.
+ * Funciona como o @Injectable do Angular. O Spring vai instanciar essa classe no seu contêiner de injeção de dependência.
+ */
+@Service
+/**
+ * @RequiredArgsConstructor (Lombok) cria um construtor automaticamente com todos os atributos declarados como 'final'.
+ * Esta é a melhor prática para Injeção de Dependência no Spring (injeção por construtor), substituindo o uso do @Autowired nos campos.
+ */
+@RequiredArgsConstructor
+/**
+ * @Slf4j (Lombok) injeta um objeto de log ('log') pronto para usarmos. É equivalente a fazer:
+ * private static final Logger log = LoggerFactory.getLogger(ProdutoService.class);
+ */
+@Slf4j
+public class ProdutoService {
+
+    // Dependência do repositório, injetada pelo construtor gerado pelo @RequiredArgsConstructor
+    private final ProdutoRepository repository;
+
+    /**
+     * @Transactional(readOnly = true) é uma otimização do Hibernate.
+     * Dizemos que este método APENAS LÊ dados. O Hibernate não vai gastar processamento tirando "snapshots"
+     * das entidades (dirty checking), deixando as consultas mais rápidas.
+     */
+    @Transactional(readOnly = true)
+    public List<ProdutoResponse> listarTodos() {
+        log.info("Buscando todos os produtos no banco de dados");
+        
+        // 1. Buscamos todas as entidades (List<Produto>) no banco através do repositório.
+        // 2. Transformamos em uma stream (como o RXJS ou os métodos de array map/filter do JS).
+        // 3. Mapeamos cada Produto para um ProdutoResponse usando nosso Factory Method.
+        // 4. Transformamos de volta em uma Lista.
+        return repository.findAll()
+                .stream()
+                .map(ProdutoResponse::fromEntity)
+                .toList();
+    }
+}

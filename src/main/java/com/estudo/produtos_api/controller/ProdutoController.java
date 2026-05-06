@@ -1,0 +1,45 @@
+package com.estudo.produtos_api.controller;
+
+import com.estudo.produtos_api.dto.ProdutoResponse;
+import com.estudo.produtos_api.service.ProdutoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * @RestController é uma especialização de @Controller.
+ * Indica que a classe toda vai tratar requisições HTTP e que as respostas serão serializadas diretamente no corpo
+ * da resposta (normalmente em JSON). É o equivalente a um Controller em NestJS.
+ */
+@RestController
+/**
+ * @RequestMapping define a rota base (prefixo) para todos os endpoints desta classe.
+ */
+@RequestMapping("/api/produtos")
+@RequiredArgsConstructor
+public class ProdutoController {
+
+    // A camada de Controller NUNCA deve acessar o banco de dados (Repository) diretamente.
+    // O Controller chama o Service, que chama o Repository. Essa é a arquitetura MVC clássica do Spring.
+    private final ProdutoService service;
+
+    /**
+     * @GetMapping mapeia requisições HTTP GET para este método.
+     * Como não passamos nada no parênteses, ele vai escutar no caminho base da classe: GET /api/produtos.
+     * 
+     * ResponseEntity é o wrapper do Spring para a resposta HTTP inteira. Ele permite configurarmos
+     * o Status Code (200, 404, 500, etc) e os Headers, além do corpo da resposta (body).
+     */
+    @GetMapping
+    public ResponseEntity<List<ProdutoResponse>> listarTodos() {
+        // Chamamos o serviço para obter a lista de DTOs.
+        List<ProdutoResponse> produtos = service.listarTodos();
+        
+        // Retornamos um ResponseEntity com status 200 OK e a lista no corpo da resposta.
+        return ResponseEntity.ok(produtos);
+    }
+}
