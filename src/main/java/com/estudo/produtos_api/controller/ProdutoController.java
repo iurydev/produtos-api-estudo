@@ -5,6 +5,7 @@ import com.estudo.produtos_api.service.ProdutoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,5 +42,18 @@ public class ProdutoController {
         
         // Retornamos um ResponseEntity com status 200 OK e a lista no corpo da resposta.
         return ResponseEntity.ok(produtos);
+    }
+
+    /**
+     * @GetMapping("/{id}") mapeia requisições HTTP GET que recebem um parâmetro na URL.
+     * Ex: GET /api/produtos/1
+     * 
+     * @PathVariable pega o valor '{id}' da URL e joga na variável Long id.
+     * É o equivalente ao ActivatedRoute.snapshot.paramMap.get('id') do Angular.
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<ProdutoResponse> buscarPorId(@PathVariable Long id) {
+        ProdutoResponse produto = service.buscarPorId(id);
+        return ResponseEntity.ok(produto);
     }
 }

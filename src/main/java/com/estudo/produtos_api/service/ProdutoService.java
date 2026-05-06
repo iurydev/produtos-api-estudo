@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.estudo.produtos_api.exception.ResourceNotFoundException;
 
 import java.util.List;
 
@@ -46,5 +47,20 @@ public class ProdutoService {
                 .stream()
                 .map(ProdutoResponse::fromEntity)
                 .toList();
+    }
+
+    /**
+     * Busca um produto específico pelo seu ID.
+     */
+    @Transactional(readOnly = true)
+    public ProdutoResponse buscarPorId(Long id) {
+        log.info("Buscando produto com id: {}", id);
+        
+        // O findById do Spring Data JPA retorna um Optional<Produto>.
+        // Usamos o orElseThrow para lançar nossa exceção customizada caso o produto não exista (retornando 404).
+        // Se existir, passamos ele para o Factory Method mapear para o DTO.
+        return repository.findById(id)
+                .map(ProdutoResponse::fromEntity)
+                .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com id: " + id));
     }
 }
